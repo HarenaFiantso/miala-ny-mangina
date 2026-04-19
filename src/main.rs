@@ -1,3 +1,68 @@
+use std::path::PathBuf;
+
+use clap::Parser;
+
+#[derive(Parser, Debug)]
+#[command(
+    name = "mnm",
+    author,
+    version,
+    about = "Remove silence from audio files (WAV/MP3)",
+    long_about = "
+Miala ny mangina analyses your audio file, detects silent sections,
+and outputs a new file with those sections removed.
+ 
+EXAMPLES:
+  mnm podcast.mp3
+  mnm interview.wav --output clean.wav
+  mnm lecture.mp3 --threshold 0.02 --min-silence-ms 500
+  mnm piano.wav --no-crossfade --padding-ms 100
+"
+)]
+struct Cli {
+    /// Input audio file (WAV or MP3)
+    #[arg(value_name = "INPUT")]
+    input: PathBuf,
+
+    /// Output file (auto-detected from extension if not provided)
+    #[arg(short, long, value_name = "FILE")]
+    output: Option<PathBuf>,
+
+    /// Silence threshold: RMS energy below this is silent [0.0–1.0]
+    /// Lower = more sensitive (removes quiet sounds too)
+    /// Higher = only removes near-total silence
+    #[arg(long, default_value = "0.01", value_name = "FLOAT")]
+    threshold: f32,
+
+    /// Analysis window size in milliseconds
+    #[arg(long, default_value = "20", value_name = "MS")]
+    window_ms: u32,
+
+    /// Minimum silence duration to remove (milliseconds)
+    /// Silences shorter than this are kept to preserve natural rhythm
+    #[arg(long, default_value = "300", value_name = "MS")]
+    min_silence_ms: u32,
+
+    /// Padding to keep around non-silent segments (milliseconds)
+    /// Prevents clipping the natural attack/decay of sounds
+    #[arg(long, default_value = "50", value_name = "MS")]
+    padding_ms: u32,
+
+    /// Disable crossfade at cut boundaries
+    /// By default, a short fade prevents audible clicks
+    #[arg(long = "no-crossfade")]
+    no_crossfade: bool,
+
+    /// Crossfade duration in milliseconds
+    #[arg(long, default_value = "10", value_name = "MS")]
+    crossfade_ms: u32,
+
+    /// Enable verbose logging (set RUST_LOG=debug for more detail)
+    #[arg(short, long)]
+    verbose: bool,
+}
+
 fn main() {
-    println!("Hello, world!");
+    let cli = Cli::parse();
+    println!("Miala ny mangina");
 }
