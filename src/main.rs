@@ -1,5 +1,5 @@
-mod error;
 mod config;
+mod error;
 
 use std::path::PathBuf;
 use std::process;
@@ -86,4 +86,17 @@ fn main() {
             eprintln!("Invalid configuration: {}", e);
             process::exit(1);
         });
+
+    if cli.verbose {
+        println!("Settings:");
+        println!("   Threshold:       {}", cli.threshold);
+        println!("   Window:          {} ms", cli.window_ms);
+        println!("   Min silence:     {} ms", cli.min_silence_ms);
+        println!("   Padding:         {} ms", cli.padding_ms);
+        println!("   Crossfade:       {}", !cli.no_crossfade);
+        println!("   Crossfade len:   {} ms", cli.crossfade_ms);
+        println!();
+    }
+
+    println!("Processing: {}", cli.input.display());
 }
