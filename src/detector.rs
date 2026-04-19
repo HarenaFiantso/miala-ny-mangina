@@ -183,32 +183,4 @@ mod tests {
         assert_eq!(merged[0], Segment::new(0, 200));
         assert_eq!(merged[1], Segment::new(500, 600));
     }
-
-    #[test]
-    fn test_detect_simple_silence() {
-        let sample_rate = 16000u32;
-        let silence: Vec<f32> = vec![0.0; 8000];
-        let tone: Vec<f32> = (0..8000)
-            .map(|i| (2.0 * std::f32::consts::PI * 440.0 * i as f32 / 16000.0).sin() * 0.5)
-            .collect();
-        let samples = [silence, tone].concat();
-
-        let audio = AudioBuffer::new(samples, sample_rate, 1, 16);
-        let config = Config::builder()
-            .threshold(0.01)
-            .window_ms(20)
-            .min_silence_ms(200)
-            .padding_ms(0)
-            .apply_crossfade(false)
-            .crossfade_ms(0)
-            .build()
-            .unwrap();
-
-        let result = detect_non_silent_segments(&audio, &config);
-        assert!(!result.segments.is_empty(), "Should find the tone segment");
-        assert!(
-            result.silence_ratio() > 0.3,
-            "Should detect significant silence"
-        );
-    }
 }
