@@ -1,6 +1,12 @@
+mod error;
+mod config;
+
 use std::path::PathBuf;
+use std::process;
 
 use clap::Parser;
+
+use config::Config;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -67,4 +73,17 @@ fn main() {
 
     let log_level = if cli.verbose { "info" } else { "warn" };
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or(log_level)).init();
+
+    let config = Config::builder()
+        .threshold(cli.threshold)
+        .window_ms(cli.window_ms)
+        .min_silence_ms(cli.min_silence_ms)
+        .padding_ms(cli.padding_ms)
+        .apply_crossfade(!cli.no_crossfade)
+        .crossfade_ms(cli.crossfade_ms)
+        .build()
+        .unwrap_or_else(|e| {
+            eprintln!("Invalid configuration: {}", e);
+            process::exit(1);
+        });
 }
