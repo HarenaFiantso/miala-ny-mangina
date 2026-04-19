@@ -64,5 +64,7 @@ struct Cli {
 
 fn main() {
     let cli = Cli::parse();
-    println!("Miala ny mangina");
+
+    let log_level = if cli.verbose { "info" } else { "warn" };
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or(log_level)).init();
 }
