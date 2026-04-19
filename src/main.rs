@@ -1,12 +1,18 @@
+mod audio;
 mod config;
+mod decoder;
+mod detector;
+mod encoder;
 mod error;
+mod pipeline;
+mod processor;
 
 use std::path::PathBuf;
 use std::process;
 
 use clap::Parser;
-
 use config::Config;
+use pipeline::run;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -99,4 +105,27 @@ fn main() {
     }
 
     println!("Processing: {}", cli.input.display());
+
+    let report = run(&cli.input, cli.output.as_deref(), &config).unwrap_or_else(|e| {
+        eprintln!("Error: {}", e);
+        process::exit(1);
+    });
+
+    print_report(&report);
+}
+
+fn print_report(report: &pipeline::PipelineReport) {
+    println!();
+    println!("Done! Results:");
+    println!("   Input duration:   {:.2}s", report.input_duration_secs);
+    println!("   Output duration:  {:.2}s", report.output_duration_secs);
+    println!(
+        "   Silence removed:  {:.2}s ({:.1}%)",
+        report.silence_removed_secs,
+        report.reduction_percent()
+    );
+    println!("   Segments kept:    {}", report.segments_kept);
+    println!("   Processing time:  {}ms", report.elapsed_ms);
+    println!("   Output file:      {}", report.output_path.display());
+    println!();
 }
